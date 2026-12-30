@@ -1,0 +1,17 @@
+{
+  "appId": "com.syncroom.app",
+  "appName": "SyncRoom",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "http",
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true,
+    "backgroundColor": "#f4f7fb"
+  },
+  "ios": {
+    "backgroundColor": "#f4f7fb",
+    "contentInset": "automatic"
+  }
+}

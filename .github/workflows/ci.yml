@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Backend checks & tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    env:
+      NODE_ENV: test
+      JWT_SECRET: ci-only-secret-key-for-automated-testing-123456
+      GEMINI_MODEL: gemini-3.5-flash-lite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: server/package.json
+      - name: Install backend dependencies
+        run: npm install
+      - name: Syntax check server JS
+        working-directory: .
+        run: npm run check:server
+      - name: Run backend integration tests
+        run: npm test
+
+  client:
+    name: Frontend build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: client
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: client/package.json
+      - name: Install frontend dependencies
+        run: npm install
+      - name: Build client with Vite
+        run: npm run build
+
+  fullstack-postgres:
+    name: Full-stack PostgreSQL + Vite proxy E2E
+    runs-on: ubuntu-latest
+    needs: [server, client]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+          POSTGRES_DB: rtc_collab
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d rtc_collab"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      NODE_ENV: development
+      PORT: '4000'
+      CLIENT_ORIGIN: http://localhost:5173
+      JWT_SECRET: ci-only-e2e-secret-1234567890
+      DATABASE_URL: postgresql://postgres:ci_postgres_password@localhost:5432/rtc_collab
+      PG_SSL: 'false'
+      GEMINI_MODEL: gemini-3.5-flash-lite
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install backend & frontend dependencies
+        run: npm run install:all
+      - name: Start backend & Vite proxy and run E2E smoke test
+        run: |
+          node server/src/index.js &
+          SERVER_PID=$!
+          npm --prefix client run dev -- --host 127.0.0.1 &
+          CLIENT_PID=$!
+          trap "kill $SERVER_PID $CLIENT_PID 2>/dev/null || true" EXIT
+
+          for i in $(seq 1 30); do
+            if curl -sf http://localhost:5173/api/health | grep -q '"database":"connected"'; then
+              echo "PostgreSQL + Vite proxy ready"
+              break
+            fi
+            sleep 0.5
+          done
+
+          npm run smoke:e2e

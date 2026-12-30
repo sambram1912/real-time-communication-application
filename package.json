@@ -1,0 +1,21 @@
+{
+  "name": "rtc-collab-app",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SyncRoom — Real-Time Communication & Collaboration App",
+  "type": "module",
+  "scripts": {
+    "install:all": "npm --prefix server install && npm --prefix client install",
+    "dev": "node scripts/dev.mjs",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "check:server": "node scripts/check-server.mjs",
+    "test:server": "npm --prefix server test",
+    "build:client": "npm --prefix client run build",
+    "mobile:sync": "npm --prefix client run mobile:sync",
+    "mobile:android": "npm --prefix client run mobile:android",
+    "mobile:ios": "npm --prefix client run mobile:ios",
+    "smoke:e2e": "node scripts/smoke-test.mjs",
+    "ci": "npm run check:server && npm run test:server && npm run build:client"
+  }
+}
