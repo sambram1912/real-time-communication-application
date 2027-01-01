@@ -77,10 +77,10 @@ export function createApp() {
     if (req.get('accept')?.includes('text/html')) {
       return res.type('html').send(`<!doctype html>
 <html lang="en">
-  <head><meta charset="utf-8"><title>SyncRoom API</title></head>
+  <head><meta charset="utf-8"><title>EchoSpace API</title></head>
   <body style="font-family:system-ui,sans-serif;background:#f4f7fb;color:#0f172a;padding:40px;line-height:1.6">
     <div style="max-width:520px;margin:40px auto;background:#ffffff;border:1px solid #dfe6f0;border-radius:16px;padding:28px;box-shadow:0 10px 30px rgba(15,23,42,0.07)">
-      <h1 style="margin-top:0">SyncRoom Backend Server</h1>
+      <h1 style="margin-top:0">EchoSpace Backend Server</h1>
       <p>Status: <strong style="color:#15803d">running</strong> &nbsp;|&nbsp; Database: <strong>${database}</strong></p>
       <p>Open the web app here: <a href="${env.clientOrigin}" style="color:#2563eb;font-weight:500">${env.clientOrigin}</a></p>
       <p style="margin-bottom:0">Health endpoint: <a href="/api/health" style="color:#2563eb;font-weight:500">/api/health</a></p>
@@ -98,10 +98,10 @@ export function createApp() {
     res.json({
       status: 'ok',
       service: 'rtc-collab-server',
-      database: db.mode === 'memory' ? 'memory-dev-fallback' : db.connected ? 'connected' : 'disconnected',
+      database: db.mode === 'memory' ? 'local-file-dev-store' : db.connected ? 'connected' : 'disconnected',
       ...(db.error && !env.isProd ? { databaseError: db.error } : {}),
       ...(db.mode === 'memory'
-        ? { warning: 'Temporary in-memory dev store active (data resets on restart).' }
+        ? { warning: 'Persistent local dev store active (data/dev-store.json). Configure DATABASE_URL for PostgreSQL.' }
         : {}),
       timestamp: new Date().toISOString(),
     });
@@ -174,7 +174,7 @@ async function start() {
     // Enable temporary in-memory fallback in dev mode so auth/rooms can be tested immediately.
     enableMemoryFallback(msg);
     console.warn(
-      '[server] WARNING: using temporary in-memory dev store (users/rooms reset on restart).'
+      '[server] WARNING: using persistent local dev store (data/dev-store.json).'
     );
     console.warn(
       '[server] Update DATABASE_URL in server/.env and restart to switch back to PostgreSQL.'

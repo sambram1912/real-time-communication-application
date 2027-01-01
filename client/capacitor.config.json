@@ -1,6 +1,6 @@
 {
   "appId": "com.syncroom.app",
-  "appName": "SyncRoom",
+  "appName": "EchoSpace",
   "webDir": "dist",
   "server": {
     "androidScheme": "http",

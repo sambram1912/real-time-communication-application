@@ -123,7 +123,7 @@ export function AiBotPanel({ roomId }) {
         {messages.length === 0 ? (
           <div style={{ marginTop: 12, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <p className="muted" style={{ textAlign: 'center' }}>
-              Ask SyncRoom AI anything{status.model ? ` (${status.model})` : ''}. Your API key stays
+              Ask EchoSpace AI anything{status.model ? ` (${status.model})` : ''}. Your API key stays
               safely on the server.
             </p>
             <div className="ai-chips">
@@ -149,7 +149,7 @@ export function AiBotPanel({ roomId }) {
                 <div className={`chat-bubble ${isOwn ? 'own' : 'ai'}`}>
                   <div className="chat-meta">
                     <span className="chat-sender">
-                      {isOwn ? 'You' : 'SyncRoom AI'}
+                      {isOwn ? 'You' : 'EchoSpace AI'}
                     </span>
                     {!isOwn && msg.usedRoomContext && (
                       <span className="chat-time">Used chat context</span>

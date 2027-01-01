@@ -2,7 +2,7 @@
   "name": "rtc-collab-app",
   "version": "0.1.0",
   "private": true,
-  "description": "SyncRoom — Real-Time Communication & Collaboration App",
+  "description": "EchoSpace — Real-Time Communication & Collaboration App",
   "type": "module",
   "scripts": {
     "install:all": "npm --prefix server install && npm --prefix client install",
@@ -15,6 +15,8 @@
     "mobile:sync": "npm --prefix client run mobile:sync",
     "mobile:android": "npm --prefix client run mobile:android",
     "mobile:ios": "npm --prefix client run mobile:ios",
+    "desktop": "npm --prefix desktop start",
+    "desktop:shortcut": "npm --prefix desktop run create-shortcut",
     "smoke:e2e": "node scripts/smoke-test.mjs",
     "ci": "npm run check:server && npm run test:server && npm run build:client"
   }

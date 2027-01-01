@@ -123,7 +123,7 @@ export function RoomPage() {
     <div className="room-layout">
       <header className="topbar">
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <strong>SyncRoom</strong>
+          <strong>EchoSpace</strong>
           <span className="muted">
             {roomInfo?.name ? `${roomInfo.name} (${roomId})` : `Room: ${roomId}`}
           </span>
@@ -169,7 +169,7 @@ export function RoomPage() {
                 {activePanel === 'whiteboard' && 'Collaborative Whiteboard'}
                 {activePanel === 'files' && 'Encrypted Files'}
                 {activePanel === 'chat' && 'Room Chat'}
-                {activePanel === 'ai' && 'SyncRoom AI Bot'}
+                {activePanel === 'ai' && 'EchoSpace AI Bot'}
               </span>
               <button
                 type="button"

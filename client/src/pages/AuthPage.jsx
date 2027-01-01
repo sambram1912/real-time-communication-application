@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Shield } from 'lucide-react';
+import { Radio } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth.jsx';
 
 function parseInterestsPreview(raw) {
@@ -62,8 +62,8 @@ export function AuthPage({ mode = 'login' }) {
     <div className="center-shell">
       <div className="card" style={{ maxWidth: isRegister ? 560 : 440 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-          <Shield size={24} color="#2563eb" />
-          <h1>SyncRoom</h1>
+          <Radio size={24} color="#4f46e5" />
+          <h1>EchoSpace</h1>
         </div>
         <p className="muted">
           {isRegister
@@ -149,7 +149,7 @@ export function AuthPage({ mode = 'login' }) {
                     className="input"
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    placeholder="SyncRoom Labs"
+                    placeholder="EchoSpace Labs"
                   />
                 </div>
               </div>

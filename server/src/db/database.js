@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import path from 'node:path';
 import pg from 'pg';
 import { env } from '../config/env.js';
 import { createMemoryStore } from './memoryStore.js';
@@ -40,7 +41,9 @@ export function enableMemoryFallback(reason) {
   if (env.isProd) {
     throw new Error('In-memory database fallback is disabled in production.');
   }
-  memoryStore = createMemoryStore();
+  const persistPath =
+    env.nodeEnv === 'test' ? null : path.resolve(process.cwd(), 'data', 'dev-store.json');
+  memoryStore = createMemoryStore({ persistPath });
   setDbState(true, reason || null, 'memory');
 }
 

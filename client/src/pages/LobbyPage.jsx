@@ -123,7 +123,7 @@ export function LobbyPage() {
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
       <header className="topbar">
-        <strong>SyncRoom</strong>
+        <strong>EchoSpace</strong>
         <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
           <span className="muted">Signed in as {displayName}</span>
           <button type="button" className="btn" onClick={handleLogout}>
@@ -195,7 +195,7 @@ export function LobbyPage() {
                     className="input"
                     value={company}
                     onChange={(e) => setCompany(e.target.value)}
-                    placeholder="SyncRoom Labs"
+                    placeholder="EchoSpace Labs"
                   />
                 </div>
                 <div className="field">

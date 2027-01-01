@@ -1,0 +1,63 @@
+{
+  "name": "echospace-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EchoSpace Windows Desktop Application (Electron)",
+  "author": "EchoSpace",
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "generate-icon": "electron generate-icon.cjs",
+    "create-shortcut": "powershell -NoProfile -ExecutionPolicy Bypass -File create-shortcut.ps1",
+    "build:exe": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.echospace.desktop",
+    "productName": "EchoSpace",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.cjs",
+      "assets/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../client/dist",
+        "to": "client/dist"
+      },
+      {
+        "from": "../server",
+        "to": "server",
+        "filter": [
+          "**/*",
+          "!.env",
+          "!test/**/*",
+          "!uploads/**/*"
+        ]
+      },
+      {
+        "from": "../server/node_modules",
+        "to": "server/node_modules",
+        "filter": [
+          "**/*"
+        ]
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": ["x64"]
+        }
+      ],
+      "icon": "assets/app-icon.ico",
+      "artifactName": "EchoSpace.exe"
+    }
+  },
+  "devDependencies": {
+    "electron": "^41.0.0",
+    "electron-builder": "^26.0.12"
+  }
+}

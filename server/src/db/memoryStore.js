@@ -1,21 +1,68 @@
+import fs from 'node:fs';
+import path from 'node:path';
+
 /**
- * Temporary in-memory fallback store used ONLY in local development when
- * PostgreSQL is unreachable (e.g., before DATABASE_URL is configured).
+ * Local dev fallback store used ONLY in local development when PostgreSQL is
+ * unreachable (e.g., before DATABASE_URL is configured).
  *
- * WARNING:
- * - All users, rooms, chat messages, and whiteboard strokes live in RAM and
- *   reset whenever the server restarts.
- * - Never enabled in production (`NODE_ENV=production` exits if Postgres fails).
- * - Automatically bypassed the moment PostgreSQL connects successfully.
+ * When `persistPath` is provided, all users, rooms, chat messages, whiteboard
+ * strokes, and shared file metadata are atomically persisted to disk so
+ * accounts and sessions survive server restarts.
+ *
+ * Never enabled in production (`NODE_ENV=production` exits if Postgres fails).
+ * Automatically bypassed the moment PostgreSQL connects successfully.
  */
-export function createMemoryStore() {
-  const users = [];
-  const rooms = [];
-  const roomMembers = [];
-  const messages = [];
-  const whiteboardStrokes = [];
-  const sharedFiles = [];
+export function createMemoryStore({ persistPath = null } = {}) {
+  let users = [];
+  let rooms = [];
+  let roomMembers = [];
+  let messages = [];
+  let whiteboardStrokes = [];
+  let sharedFiles = [];
   let strokeSeq = 1;
+
+  function loadFromDisk() {
+    if (!persistPath || !fs.existsSync(persistPath)) return;
+    try {
+      const raw = JSON.parse(fs.readFileSync(persistPath, 'utf8'));
+      users = Array.isArray(raw.users) ? raw.users : [];
+      rooms = Array.isArray(raw.rooms) ? raw.rooms : [];
+      roomMembers = Array.isArray(raw.roomMembers) ? raw.roomMembers : [];
+      messages = Array.isArray(raw.messages) ? raw.messages : [];
+      whiteboardStrokes = Array.isArray(raw.whiteboardStrokes) ? raw.whiteboardStrokes : [];
+      sharedFiles = Array.isArray(raw.sharedFiles) ? raw.sharedFiles : [];
+      strokeSeq = Number.isFinite(raw.strokeSeq) ? raw.strokeSeq : whiteboardStrokes.length + 1;
+      console.log(
+        `[dev-store] loaded ${users.length} user(s) and ${rooms.length} room(s) from ${persistPath}`
+      );
+    } catch (err) {
+      console.error(`[dev-store] failed to load ${persistPath}:`, err.message);
+    }
+  }
+
+  function saveToDisk() {
+    if (!persistPath) return;
+    const dir = path.dirname(persistPath);
+    fs.mkdirSync(dir, { recursive: true });
+    const tmpPath = `${persistPath}.tmp`;
+    const payload = JSON.stringify(
+      {
+        users,
+        rooms,
+        roomMembers,
+        messages,
+        whiteboardStrokes,
+        sharedFiles,
+        strokeSeq,
+      },
+      null,
+      2
+    );
+    fs.writeFileSync(tmpPath, payload, 'utf8');
+    fs.renameSync(tmpPath, persistPath);
+  }
+
+  loadFromDisk();
 
   async function runQuery(sql, params = []) {
     const q = sql.replace(/\s+/g, ' ').trim();
@@ -75,6 +122,7 @@ export function createMemoryStore() {
         created_at: new Date().toISOString(),
       };
       users.push(row);
+      saveToDisk();
       const { password_hash: _hidden, ...safeRow } = row;
       return { rows: [safeRow] };
     }
@@ -106,6 +154,7 @@ export function createMemoryStore() {
       match.location = location ?? null;
       match.interests = Array.isArray(interests) ? interests : [];
       match.bio = bio ?? null;
+      saveToDisk();
       const { password_hash: _hidden, ...safeRow } = match;
       return { rows: [safeRow] };
     }
@@ -135,6 +184,7 @@ export function createMemoryStore() {
         created_at: new Date().toISOString(),
       };
       rooms.push(row);
+      saveToDisk();
       return { rows: [row] };
     }
 
@@ -149,6 +199,7 @@ export function createMemoryStore() {
           role: q.includes("'owner'") ? 'owner' : role,
           joined_at: new Date().toISOString(),
         });
+        saveToDisk();
       }
       return { rows: [] };
     }
@@ -181,6 +232,7 @@ export function createMemoryStore() {
         created_at: new Date().toISOString(),
       };
       messages.push(row);
+      saveToDisk();
       return { rows: [row] };
     }
 
@@ -211,6 +263,7 @@ export function createMemoryStore() {
         const idx = whiteboardStrokes.findIndex((s) => s.id === oldestId);
         if (idx !== -1) whiteboardStrokes.splice(idx, 1);
       }
+      saveToDisk();
       return { rows: [row] };
     }
 
@@ -231,6 +284,7 @@ export function createMemoryStore() {
           whiteboardStrokes.splice(i, 1);
         }
       }
+      saveToDisk();
       return { rows: [] };
     }
 
@@ -260,6 +314,7 @@ export function createMemoryStore() {
         created_at: new Date().toISOString(),
       };
       sharedFiles.push(row);
+      saveToDisk();
       return { rows: [row] };
     }
 
@@ -287,7 +342,10 @@ export function createMemoryStore() {
     if (q.startsWith('DELETE FROM shared_files WHERE id = $1')) {
       const [id] = params;
       const idx = sharedFiles.findIndex((f) => f.id === id);
-      if (idx !== -1) sharedFiles.splice(idx, 1);
+      if (idx !== -1) {
+        sharedFiles.splice(idx, 1);
+        saveToDisk();
+      }
       return { rows: [] };
     }
 
